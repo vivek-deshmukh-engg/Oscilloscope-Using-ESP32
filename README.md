@@ -69,6 +69,12 @@ The button inputs are configured as `INPUT_PULLDOWN`; wire each button so pressi
 
 ## Build and run
 
+### PlatformIO
+
+The repository includes a `platformio.ini` environment for the generic ESP32 development board. Open the repository in VS Code with PlatformIO installed, then run `pio run` to compile. Confirm the selected board matches your hardware before uploading.
+
+### Arduino IDE
+
 1. Install Arduino IDE and the ESP32 board package.
 2. Install Adafruit GFX and Adafruit SH110X through Library Manager.
 3. Connect the OLED to the board's I²C pins.
@@ -101,6 +107,12 @@ The RMS calculation includes the signal's DC offset. For AC-only RMS, subtract t
 - `AMCL Literature Review_ESP32.pdf` — literature review.
 - `AMCL Conferance.pdf` — conference document.
 - `AMCL_Final_Poster.pdf` — project poster.
+
+## Engineering documentation
+
+- [Architecture and measurement limitations](docs/ARCHITECTURE.md)
+- [Input front-end safety and calibration](docs/SAFETY_AND_INPUT_FRONT_END.md)
+- [Bench test plan](docs/TEST_PLAN.md)
 
 ## Limitations and future work
 
