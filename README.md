@@ -1,122 +1,122 @@
-# Oscilloscope-Using-ESP32
-This project is a low-cost digital oscilloscope built using the ESP32 microcontroller. It captures analog signals using ADC and displays the waveform in real-time on an OLED screen.
+# ESP32-Based Digital Oscilloscope
 
-🚀 Features
-Real-time waveform display
-Voltage measurement (Vpp, Vrms)
-Frequency measurement
-Adjustable V/div and T/div
-Run/Stop functionality
-Compact and portable design
+A compact educational oscilloscope prototype built around an ESP32 and a 128×64 SH1106 OLED. The firmware samples an analog input, plots a scrolling waveform and calculates basic voltage and frequency estimates.
 
+## Features in the checked-in firmware
 
-🎯 Objective
-Design low-cost oscilloscope using ESP32
-Display analog signals in real-time
-Provide signal analysis (voltage & frequency)
-Help students understand waveform behavior
+- Analog input sampling on ESP32 GPIO 34 (ADC1 channel 6).
+- 12-bit ADC configuration and 11 dB attenuation.
+- 128-sample waveform buffer displayed on a 128×64 OLED.
+- Averaging of 32 ADC readings for each displayed sample.
+- Voltage peak-to-peak estimate (Vpp).
+- RMS voltage estimate (Vrms).
+- Approximate frequency estimate using threshold crossings.
+- Push-button controls for vertical scale, time scale and Run/Stop.
+- SH1106 OLED graphics using Adafruit GFX and Adafruit SH110X libraries.
 
+> **Measurement caution:** This is a learning prototype, not a calibrated test instrument. The firmware uses a simplified ADC voltage conversion and zero-crossing estimate. Accuracy, input bandwidth, sampling timing and voltage range depend on the board and circuit. Never connect mains or signals beyond the ESP32 input limits.
 
-🧠 Working Principle
-Input signal is applied to ESP32 ADC
-ADC converts analog signal → digital values
-Data is processed (scaling + filtering)
-Waveform displayed on OLED screen
-Measurements like Vpp, Vrms, frequency are calculated
-FIR filter (noise removal)
-FFT (frequency analysis)
+## System architecture
 
+```text
+Analog signal
+     |
+Input protection / conditioning
+     |
+ESP32 ADC (GPIO 34)
+     |
+Averaging + sample buffer
+     |
+Vpp / Vrms / frequency estimates
+     |
+SH1106 OLED (128 × 64)
+```
 
-🧩 System Architecture
-Main blocks:
-Signal Input
-ESP32 ADC
-Signal Processing
-FIR Filter
-FFT Analysis
-OLED Display
+The input conditioning network must ensure the ADC pin remains within its permitted voltage range. The firmware itself does not provide isolation or high-voltage protection.
 
+## Hardware
 
-🛠️ Hardware Used
-ESP32-WROOM-32
-OLED Display (128×64)
-Resistors (voltage divider)
-Push Buttons (controls)
-Capacitor (filter)
-Power Supply (USB 5V)
+| Component | Purpose |
+|---|---|
+| ESP32-WROOM-32 | ADC sampling and processing |
+| SH1106 OLED, 128×64, I²C | Waveform and measurement display |
+| Input conditioning / voltage divider | Scale the signal to a safe ADC range |
+| Push buttons | Adjust V/div, T/div and Run/Stop |
+| USB 5 V supply | Board power |
 
+## Pin configuration
 
-💻 Software Used
-Arduino IDE (C/C++)
-ESP32 Board Package
-Adafruit GFX Library
-I2C Communication (Wire Library)
+| Function | ESP32 GPIO |
+|---|---:|
+| Analog input | 34 |
+| V/div increase | 32 |
+| V/div decrease | 33 |
+| T/div increase | 25 |
+| T/div decrease | 26 |
+| Run/Stop | 27 |
+| OLED I²C | Default `Wire` pins for the selected board |
+| OLED I²C address | 0x3C |
 
+The button inputs are configured as `INPUT_PULLDOWN`; wire each button so pressing it connects the input to 3.3 V, with a common ground reference.
 
-⚙️ Important Calculations
+## Software requirements
 
-Voltage conversion:
-V = (ADC / 4095) × 3.3
-Peak-to-Peak Voltage:
-Vpp = Vmax - Vmin
-These are used for accurate signal measurement.
+- Arduino IDE
+- ESP32 board package
+- Adafruit GFX Library
+- Adafruit SH110X Library
+- Wire library (included with Arduino framework)
 
-🧪 Testing
+## Build and run
 
-Performed tests:
-ADC reading verification
-Waveform display check
-Button functionality test
-Voltage & frequency accuracy
+1. Install Arduino IDE and the ESP32 board package.
+2. Install Adafruit GFX and Adafruit SH110X through Library Manager.
+3. Connect the OLED to the board's I²C pins.
+4. Connect the conditioned analog signal to GPIO 34.
+5. Wire the five control buttons to the GPIOs listed above.
+6. Open `Oscilloscope.ino`, select the correct ESP32 board and port, then upload.
+7. Observe the waveform and measurements on the OLED.
 
-👉 Testing includes:
+## Controls
 
-Unit testing
-Integration testing
-Functional testing
+- **V/div + / −:** Change the selected vertical scale value.
+- **T/div + / −:** Change the selected time scale value.
+- **Run/Stop:** Pause or resume waveform buffer updates.
 
+The current source defines the scale selections and displays them, but the voltage-to-pixel mapping is based on the ADC's 0–3.3 V range rather than applying the selected V/div value to the waveform amplitude. Treat the scale labels as UI controls pending full calibration.
 
-📊 Results
-Successfully displayed sine, square, triangular waves
-Accurate Vpp and Vrms values
-Frequency measurement working
-Smooth waveform scrolling
-Vpp accuracy ≈ correct
-Vrms error < 2%
+## Measurement calculations
 
+- ADC voltage estimate: `V = ADC × 3.3 / 4095`
+- Peak-to-peak: `Vpp = Vmax − Vmin`
+- RMS: `Vrms = sqrt(mean(V²))`
+- Frequency: estimated from crossings around half the reference voltage.
 
-⚖️ Comparison
-Feature	ESP32 Scope	DSO	CRO
-Cost	Very Low	High	Medium
-Portability	High	Low	Low
-Accuracy	Medium	High	Medium
+The RMS calculation includes the signal's DC offset. For AC-only RMS, subtract the mean before calculating RMS. The frequency estimator is approximate and can be inaccurate for noisy, clipped or non-sinusoidal inputs.
 
+## Repository files
 
-⚡ Advantages
-Low cost
-Portable
-Easy to use
-Real-time display
-Good for learning
+- `Oscilloscope.ino` — ESP32 firmware.
+- `AMCL Report CRO.pdf` — project report.
+- `AMCL Literature Review_ESP32.pdf` — literature review.
+- `AMCL Conferance.pdf` — conference document.
+- `AMCL_Final_Poster.pdf` — project poster.
 
+## Limitations and future work
 
-⚠️ Limitations
-Limited frequency range (few kHz)
-Lower accuracy than professional scope
-Limited ADC resolution
-Single channel
+- Single analog channel.
+- Limited ADC resolution and sampling performance compared with dedicated oscilloscopes.
+- No calibrated probe or input protection circuit is defined in the firmware.
+- Timebase and voltage scale require proper implementation and calibration.
+- Improve sampling with hardware timers or DMA where supported.
+- Add trigger control, AC/DC coupling, calibrated attenuation and a safer input front end.
+- Consider an external ADC for improved performance.
 
+## Safety
 
-🌍 Applications
-Electronics labs
-DIY projects
-Signal testing
-Educational tool
-Circuit debugging
+Do not connect this prototype directly to mains electricity, high-voltage circuits or unknown signal sources. Use a properly rated, isolated and current-limited signal-conditioning front end and verify the input voltage before connecting it.
 
+## Author
 
-🔮 Future Scope
-Multi-channel oscilloscope
-Higher sampling rate
-Mobile app integration
-External ADC for better accuracy
+**Vivek Deshmukh**  
+Electronics and Telecommunication Engineering
